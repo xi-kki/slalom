@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 interface LandingProps {
   onStart: () => void;
   highScore: number;
+  onHelp?: () => void;
 }
 
-export default function Landing({ onStart, highScore }: LandingProps) {
+export default function Landing({ onStart, highScore, onHelp }: LandingProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function Landing({ onStart, highScore }: LandingProps) {
         </div>
 
         {/* Snowboard emoji */}
-        <div className="text-8xl mb-8 animate-float">🏂</div>
+        <div className="text-6xl mb-6 animate-float">🏂</div>
 
         {/* High Score */}
         {highScore > 0 && (
@@ -80,17 +81,48 @@ export default function Landing({ onStart, highScore }: LandingProps) {
           <div className="absolute inset-0 bg-[#00FFF0] opacity-0 group-hover:opacity-100 transition-opacity" />
         </button>
 
-        {/* Controls */}
-        <div className="mt-12 space-y-2 text-[#00FFF0]/50 text-sm font-mono">
-          <p>← → or A/D to move</p>
-          <p>Solve math to pass gates</p>
-          <p>Wrong answer = CRASH</p>
+        {/* Quick Examples */}
+        <div className="mt-8 bg-black/40 border border-[#00FFF0]/20 p-4 rounded-lg max-w-sm mx-auto">
+          <p className="text-[#00FFF0] font-mono text-xs mb-3 tracking-wider">HOW TO PLAY</p>
+          <div className="space-y-3 text-left">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🏂</span>
+              <div>
+                <p className="text-white font-mono text-sm">Equation appears</p>
+                <p className="text-white/50 font-mono text-xs">"3 + 5 = ?"</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">↔️</span>
+              <div>
+                <p className="text-white font-mono text-sm">Move to the answer</p>
+                <p className="text-white/50 font-mono text-xs">8 is in the left lane</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">✅</span>
+              <div>
+                <p className="text-white font-mono text-sm">Pass through to score</p>
+                <p className="text-white/50 font-mono text-xs">Build combos for bonus!</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Mobile hint */}
-        <p className="mt-6 text-[#00FFF0]/30 text-xs font-mono md:hidden">
-          SWIPE to move • TAP to solve penalties
-        </p>
+        {/* Controls */}
+        <div className="mt-6 space-y-1 text-[#00FFF0]/50 text-xs font-mono">
+          <p>← → or A/D to move • Swipe on mobile</p>
+        </div>
+
+        {/* Help button */}
+        {onHelp && (
+          <button
+            onClick={onHelp}
+            className="mt-4 text-[#00FFF0]/40 hover:text-[#00FFF0] font-mono text-xs transition-colors"
+          >
+            📚 How to Play
+          </button>
+        )}
       </div>
 
       <style>{`

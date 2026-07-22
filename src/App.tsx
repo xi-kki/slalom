@@ -4,6 +4,7 @@ import Landing from './components/Landing';
 import GameCanvas from './components/GameCanvas';
 import GameUI from './components/GameUI';
 import GameOver from './components/GameOver';
+import Tutorial from './components/Tutorial';
 
 type AppPhase = 'landing' | 'playing' | 'gameover';
 
@@ -24,6 +25,13 @@ function App() {
       return saved ? parseInt(saved) : 0;
     } catch {
       return 0;
+    }
+  });
+  const [showTutorial, setShowTutorial] = useState(() => {
+    try {
+      return !localStorage.getItem('slalom-tutorial-seen');
+    } catch {
+      return true;
     }
   });
 
@@ -170,6 +178,30 @@ function App() {
   }, [phase, penaltyMode]);
 
   const startGame = useCallback(() => {
+    // Show tutorial on first play
+    if (showTutorial) {
+      return; // Tutorial will handle starting the game
+    }
+    if (engineRef.current) {
+      engineRef.current.resize(window.innerWidth, window.innerHeight);
+      engineRef.current.init();
+      setPhase('playing');
+      setScore(0);
+      setCombo(0);
+      setDistance(0);
+      setSpeed(1);
+      setCrashed(false);
+      setPenaltyMode(false);
+      setPerfectCount(0);
+    }
+  }, [showTutorial]);
+
+  const handleTutorialClose = useCallback(() => {
+    try {
+      localStorage.setItem('slalom-tutorial-seen', 'true');
+    } catch {}
+    setShowTutorial(false);
+    // Start game after tutorial
     if (engineRef.current) {
       engineRef.current.resize(window.innerWidth, window.innerHeight);
       engineRef.current.init();
@@ -202,8 +234,12 @@ function App() {
       onTouchEnd={handleTouchEnd}
       style={{ touchAction: 'none' }}
     >
-      {phase === 'landing' && (
-        <Landing onStart={startGame} highScore={highScore} />
+      {showTutorial && (
+        <Tutorial onClose={handleTutorialClose} />
+      )}
+
+      {phase === 'landing' && !showTutorial && (
+        <Landing onStart={startGame} highScore={highScore} onHelp={() => setShowTutorial(true)} />
       )}
 
       {phase === 'playing' && (
