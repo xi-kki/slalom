@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #000005;
+  color: white;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Neon glow effects */
+.neon-text {
+  text-shadow: 
+    0 0 7px #00FFF0,
+    0 0 10px #00FFF0,
+    0 0 21px #00FFF0,
+    0 0 42px #0FA,
+    0 0 82px #0FA,
+    0 0 92px #0FA;
+}
+
+.neon-text-pink {
+  text-shadow: 
+    0 0 7px #FF0040,
+    0 0 10px #FF0040,
+    0 0 21px #FF0040,
+    0 0 42px #FF0080;
+}
+
+.neon-border {
+  box-shadow: 
+    0 0 5px #00FFF0,
+    0 0 10px #00FFF0,
+    inset 0 0 5px rgba(0, 255, 240, 0.1);
+}
+
+.neon-border-pink {
+  box-shadow: 
+    0 0 5px #FF0040,
+    0 0 10px #FF0040,
+    inset 0 0 5px rgba(255, 0, 64, 0.1);
+}
+
+/* Pulse animation */
+@keyframes pulse-neon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-pulse-neon {
+  animation: pulse-neon 2s ease-in-out infinite;
+}
+
+/* Float animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Game canvas */
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}
