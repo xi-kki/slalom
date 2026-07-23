@@ -9,6 +9,7 @@
 import type { Equation, Gate, GateAnswer, GameState, Player } from '../types';
 import { CONFIG } from '../types';
 import { generateEquation } from './equations';
+import { ParticleSystem } from './particles';
 
 const WORDS = [
   'SLALOM', 'MATH', 'NEON', 'MOUNTAIN', 'SPEED', 'RIDER',
@@ -65,6 +66,9 @@ export class SlalomEngine {
   // Word scroll on road
   roadWords: { text: string; x: number; z: number; speed: number }[] = [];
 
+  // Particle system
+  particles = new ParticleSystem();
+
   // Callback
   onUpdate?: () => void;
 
@@ -78,7 +82,7 @@ export class SlalomEngine {
     this.crashCount = 0;
     this.gatesCleared = 0;
     this.difficulty = 1;
-    this.gateSpawnTimer = 1.0; // first gate arrives quickly
+    this.gateSpawnTimer = 1.0;
     this.gates = [];
     this.currentEquation = null;
     this.player = { lane: 1, speed: 1, crashing: false, crashTimer: 0, recovering: false, recoveryEquation: null };
@@ -87,6 +91,7 @@ export class SlalomEngine {
     this.penaltyEquation = null;
     this.shakes = [];
     this.bgOffset = 0;
+    this.particles.clear();
     this.generateStars();
     this.spawnGate();
   }
@@ -179,6 +184,9 @@ export class SlalomEngine {
     this.speed = Math.max(0.4, this.speed * 0.6);
     this.addShake(18, 0.8);
 
+    // Crash particles
+    this.particles.emitCrash(this.playerX, this.height * 0.85);
+
     // Generate penalty equation
     const penEq = generateEquation(Math.min(3, this.difficulty));
     this.penaltyEquation = penEq;
@@ -202,6 +210,7 @@ export class SlalomEngine {
       this.player.recovering = false;
       this.penaltyEquation = null;
       this.addShake(5, 0.3);
+      this.particles.emitGateClear(this.playerX, this.height * 0.85);
       return true;
     }
     // Wrong again — keep crashing
@@ -223,6 +232,9 @@ export class SlalomEngine {
   update(dt: number) {
     if (this.phase === 'start' || this.phase === 'gameover') return;
     const dtSec = Math.min(dt, 0.05);
+
+    // Update particles
+    this.particles.update(dtSec);
 
     // Distance
     this.distance += this.speed * 100 * dtSec;

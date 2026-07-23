@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { SlalomEngine } from './game/engine';
+import { audio } from './game/audio';
 import Landing from './components/Landing';
 import GameCanvas from './components/GameCanvas';
 import GameUI from './components/GameUI';
@@ -81,6 +82,7 @@ function App() {
       }
 
       if (engine.phase === 'gameover') {
+        audio.playGameOver();
         if (engine.score > highScore) {
           setHighScore(engine.score);
           try {
@@ -102,10 +104,16 @@ function App() {
   const handleAnswer = useCallback((lane: number) => {
     if (!engineRef.current) return;
     const engine = engineRef.current;
+    audio.resume();
     
     if (penaltyMode) {
       const correct = engine.solvePenalty(lane);
-      if (correct) setPenaltyMode(false);
+      if (correct) {
+        setPenaltyMode(false);
+        audio.playRecover();
+      } else {
+        audio.playCrash();
+      }
     } else {
       // Direct answer - check if correct
       const eq = engine.currentEquation;
@@ -118,6 +126,12 @@ function App() {
           engine.combo++;
           engine.gatesCleared++;
           engine.addShake(4, 0.2);
+          engine.particles.emitGateClear(engine.playerX, engine.height * 0.85);
+          
+          // Sound effects
+          audio.playCorrect();
+          if (engine.combo > 1) audio.playCombo(engine.combo);
+          
           // Clear gates
           for (const g of engine.gates) {
             g.alive = false;
@@ -126,6 +140,7 @@ function App() {
         } else {
           // Wrong - crash
           engine.doCrash();
+          audio.playCrash();
         }
       }
     }
@@ -199,6 +214,9 @@ function App() {
   }, [phase, penaltyMode]);
 
   const startGame = useCallback(() => {
+    audio.resume();
+    audio.playClick();
+    
     // Show tutorial on first play
     if (showTutorial) {
       return; // Tutorial will handle starting the game

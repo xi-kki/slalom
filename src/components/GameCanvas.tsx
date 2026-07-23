@@ -59,6 +59,9 @@ export default function GameCanvas({ engine }: GameCanvasProps) {
     // Draw player
     drawPlayer(ctx, engine);
 
+    // Draw particles (on top)
+    engine.particles.draw(ctx);
+
     ctx.restore();
 
     frameRef.current = requestAnimationFrame(draw);
@@ -220,6 +223,11 @@ function drawPlayer(ctx: CanvasRenderingContext2D, engine: SlalomEngine) {
   // Player glow
   ctx.shadowColor = player.crashing ? CONFIG.colors.crash : CONFIG.colors.player;
   ctx.shadowBlur = player.crashing ? 30 : 20;
+
+  // Trail effect when moving fast
+  if (engine.speed > 1.5 && !player.crashing) {
+    engine.particles.emitTrail(x, y + size, CONFIG.colors.player);
+  }
 
   // Player body (triangle)
   ctx.fillStyle = player.crashing ? CONFIG.colors.crash : CONFIG.colors.player;
