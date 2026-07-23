@@ -98,6 +98,39 @@ function App() {
     return () => cancelAnimationFrame(animId);
   }, [phase, highScore]);
 
+  // Answer handler for UI buttons
+  const handleAnswer = useCallback((lane: number) => {
+    if (!engineRef.current) return;
+    const engine = engineRef.current;
+    
+    if (penaltyMode) {
+      const correct = engine.solvePenalty(lane);
+      if (correct) setPenaltyMode(false);
+    } else {
+      // Direct answer - check if correct
+      const eq = engine.currentEquation;
+      if (eq) {
+        const chosen = eq.candidates[lane];
+        if (chosen.value === eq.answer.value) {
+          // Correct! Move player to that lane and score
+          engine.player.lane = lane;
+          engine.score += 100 * Math.ceil(engine.speed);
+          engine.combo++;
+          engine.gatesCleared++;
+          engine.addShake(4, 0.2);
+          // Clear gates
+          for (const g of engine.gates) {
+            g.alive = false;
+            g.smashed = true;
+          }
+        } else {
+          // Wrong - crash
+          engine.doCrash();
+        }
+      }
+    }
+  }, [penaltyMode]);
+
   // Keyboard controls
   useEffect(() => {
     if (phase !== 'playing' || !engineRef.current) return;
@@ -108,26 +141,34 @@ function App() {
       
       if (penaltyMode) {
         if (e.key === '1' || e.key === 'ArrowLeft') {
-          engine.solvePenalty(0);
+          handleAnswer(0);
         } else if (e.key === '2' || e.key === 'ArrowDown' || e.key === ' ') {
-          engine.solvePenalty(1);
+          handleAnswer(1);
         } else if (e.key === '3' || e.key === 'ArrowRight') {
-          engine.solvePenalty(2);
+          handleAnswer(2);
         }
       } else {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-          engine.movePlayer(-1);
-        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-          engine.movePlayer(1);
+        // Movement only when no equation showing
+        if (!engine.currentEquation) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            engine.movePlayer(-1);
+          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            engine.movePlayer(1);
+          }
+        } else {
+          // Answer with number keys when equation is showing
+          if (e.key === '1') handleAnswer(0);
+          else if (e.key === '2') handleAnswer(1);
+          else if (e.key === '3') handleAnswer(2);
         }
       }
     };
 
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [phase, penaltyMode]);
+  }, [phase, penaltyMode, handleAnswer]);
 
-  // Touch controls - optimized for mobile
+  // Touch controls - swipe only for movement when no equation
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     if (phase !== 'playing') return;
     const touch = e.touches[0];
@@ -141,38 +182,18 @@ function App() {
     
     const touch = e.changedTouches[0];
     const dx = touch.clientX - touchStartRef.current.x;
-    const dy = touch.clientY - touchStartRef.current.y;
     const dt = Date.now() - touchStartRef.current.time;
     
     touchStartRef.current = null;
 
-    if (penaltyMode) {
-      // Tap zones for penalty solving
-      const screenWidth = window.innerWidth;
-      const tapX = touch.clientX;
-      if (tapX < screenWidth / 3) {
-        engine.solvePenalty(0);
-      } else if (tapX < (screenWidth * 2) / 3) {
-        engine.solvePenalty(1);
-      } else {
-        engine.solvePenalty(2);
-      }
-    } else {
-      // Swipe detection - quick horizontal swipe
+    // Only allow swipe movement when NO equation is showing
+    // Answers are handled by the button taps in GameUI
+    if (!penaltyMode && !engine.currentEquation) {
       const minSwipeDistance = 30;
       const maxSwipeTime = 300;
       
-      if (Math.abs(dx) > minSwipeDistance && dt < maxSwipeTime && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > minSwipeDistance && dt < maxSwipeTime) {
         engine.movePlayer(dx > 0 ? 1 : -1);
-      }
-      // Also support tap zones for accessibility
-      else if (dt < 200 && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-        const screenWidth = window.innerWidth;
-        if (touch.clientX < screenWidth / 3) {
-          engine.movePlayer(-1);
-        } else if (touch.clientX > (screenWidth * 2) / 3) {
-          engine.movePlayer(1);
-        }
       }
     }
   }, [phase, penaltyMode]);
@@ -255,6 +276,7 @@ function App() {
             crashed={crashed}
             penaltyMode={penaltyMode}
             difficulty={Math.min(6, 1 + Math.floor(distance / 500))}
+            onAnswer={handleAnswer}
           />
         </>
       )}

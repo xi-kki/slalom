@@ -28,10 +28,10 @@ export default function Landing({ onStart, highScore, onHelp }: LandingProps) {
         }} />
         
         {/* Floating particles */}
-        {[...Array(20)].map((_, i) => (
+        {[...Array(15)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-1 h-1 bg-[#00FFF0] rounded-full opacity-50"
+            className="absolute w-1 h-1 bg-[#00FFF0] rounded-full opacity-40"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -43,86 +43,67 @@ export default function Landing({ onStart, highScore, onHelp }: LandingProps) {
       </div>
 
       {/* Content */}
-      <div className={`relative z-10 text-center transition-all duration-1000 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+      <div className={`relative z-10 text-center px-4 transition-all duration-1000 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
         {/* Logo */}
-        <div className="mb-8">
-          <h1 className="font-mono text-6xl md:text-8xl font-extrabold tracking-tighter">
+        <div className="mb-4">
+          <h1 className="font-mono text-5xl md:text-7xl font-extrabold tracking-tighter">
             <span className="text-[#00FFF0] neon-text">SLA</span>
             <span className="text-white">LOM</span>
           </h1>
-          <p className="text-[#00FFF0]/60 font-mono text-sm mt-2 tracking-widest">
-            THE MATH-POWERED LANE SURFER
+          <p className="text-[#00FFF0]/50 font-mono text-xs mt-1 tracking-widest">
+            MATH SNOWBOARD GAME
           </p>
         </div>
 
         {/* Snowboard emoji */}
-        <div className="text-6xl mb-6 animate-float">🏂</div>
+        <div className="text-6xl mb-4 animate-float">🏂</div>
 
         {/* High Score */}
         {highScore > 0 && (
-          <div className="mb-8">
-            <p className="text-[#FF0040] font-mono text-sm">HIGH SCORE</p>
-            <p className="text-[#FF0040] font-mono text-3xl font-bold neon-text-pink">
+          <div className="mb-4">
+            <p className="text-[#FF0040]/60 font-mono text-[10px]">HIGH SCORE</p>
+            <p className="text-[#FF0040] font-mono text-xl font-bold neon-text-pink">
               {highScore.toLocaleString()}
             </p>
           </div>
         )}
 
-        {/* Play Button */}
-        <button
-          onClick={onStart}
-          className="group relative px-12 py-4 font-mono text-lg font-bold tracking-wider
-                     bg-transparent border-2 border-[#00FFF0] text-[#00FFF0]
-                     hover:bg-[#00FFF0] hover:text-black
-                     transition-all duration-300 neon-border
-                     hover:shadow-[0_0_30px_rgba(0,255,240,0.5)]"
-        >
-          <span className="relative z-10">START RUN</span>
-          <div className="absolute inset-0 bg-[#00FFF0] opacity-0 group-hover:opacity-100 transition-opacity" />
-        </button>
-
-        {/* Quick Examples */}
-        <div className="mt-8 bg-black/40 border border-[#00FFF0]/20 p-4 rounded-lg max-w-sm mx-auto">
-          <p className="text-[#00FFF0] font-mono text-xs mb-3 tracking-wider">HOW TO PLAY</p>
-          <div className="space-y-3 text-left">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">🏂</span>
-              <div>
-                <p className="text-white font-mono text-sm">Equation appears</p>
-                <p className="text-white/50 font-mono text-xs">"3 + 5 = ?"</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">↔️</span>
-              <div>
-                <p className="text-white font-mono text-sm">Move to the answer</p>
-                <p className="text-white/50 font-mono text-xs">8 is in the left lane</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">✅</span>
-              <div>
-                <p className="text-white font-mono text-sm">Pass through to score</p>
-                <p className="text-white/50 font-mono text-xs">Build combos for bonus!</p>
-              </div>
-            </div>
+        {/* Quick preview */}
+        <div className="bg-black/40 border border-[#00FFF0]/20 p-3 rounded-lg mb-4 max-w-xs mx-auto">
+          <p className="text-[#00FFF0]/60 font-mono text-[9px] mb-2">EXAMPLE</p>
+          <p className="text-white font-mono text-lg font-bold">2 + 3 = ?</p>
+          <div className="flex justify-center gap-2 mt-2">
+            <span className="bg-[#00FF7F]/20 border border-[#00FF7F] text-[#00FF7F] px-3 py-1 rounded font-mono text-xs font-bold">5</span>
+            <span className="bg-black/50 border border-white/20 text-white/50 px-3 py-1 rounded font-mono text-xs">4</span>
+            <span className="bg-black/50 border border-white/20 text-white/50 px-3 py-1 rounded font-mono text-xs">6</span>
           </div>
         </div>
 
-        {/* Controls */}
-        <div className="mt-6 space-y-1 text-[#00FFF0]/50 text-xs font-mono">
-          <p>← → or A/D to move • Swipe on mobile</p>
-        </div>
+        {/* Play Button */}
+        <button
+          onClick={onStart}
+          className="group relative px-10 py-3 font-mono text-base font-bold tracking-wider
+                     bg-[#00FFF0] text-black rounded-lg
+                     hover:bg-[#00FFF0]/80
+                     transition-all duration-300
+                     shadow-[0_0_20px_rgba(0,255,240,0.3)]
+                     hover:shadow-[0_0_30px_rgba(0,255,240,0.5)]"
+        >
+          START PLAYING
+        </button>
 
-        {/* Help button */}
-        {onHelp && (
-          <button
-            onClick={onHelp}
-            className="mt-4 text-[#00FFF0]/40 hover:text-[#00FFF0] font-mono text-xs transition-colors"
-          >
-            📚 How to Play
-          </button>
-        )}
+        {/* Help link */}
+        <button
+          onClick={onHelp}
+          className="mt-3 text-[#00FFF0]/40 hover:text-[#00FFF0] font-mono text-[10px] transition-colors block mx-auto"
+        >
+          📚 How to Play
+        </button>
+
+        {/* Controls hint */}
+        <p className="mt-3 text-[#00FFF0]/30 font-mono text-[9px]">
+          {window.innerWidth < 768 ? 'Tap to answer • Swipe to move' : 'Press 1, 2, 3 to answer'}
+        </p>
       </div>
 
       <style>{`

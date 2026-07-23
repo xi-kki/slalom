@@ -87,32 +87,32 @@ function generateDistractors(answer: number, correctDisplay: string): GateAnswer
   return distractors;
 }
 
+/** Level 1: Super easy — small numbers, addition only */
+function genSuperEasy(): Equation {
+  const a = randInt(1, 5);
+  const b = randInt(1, 5);
+  const answer = a + b;
+  const display = `${a} + ${b} = ?`;
+  const ans = asAnswer(answer);
+  const dist = generateDistractors(ans.value, ans.display);
+  return {
+    display,
+    answer: ans,
+    candidates: shuffle([ans, ...dist]),
+    difficulty: 1,
+  };
+}
+
 /** Level 1-2: Simple arithmetic */
 function genEasy(): Equation {
-  const a = randInt(2, 12);
-  const b = randInt(2, 12);
+  const a = randInt(2, 8);
+  const b = randInt(2, 8);
   const ops: [string, (a: number, b: number) => number][] = [
     ['+', (a, b) => a + b],
     ['-', (a, b) => a - b],
-    ['×', (a, b) => a * b],
   ];
   const [op, fn] = pick(ops);
   let answer = fn(a, b);
-  // For division, make it clean
-  if (op === '×') {
-    // Sometimes show division version
-    if (Math.random() < 0.3) {
-      const display = `${answer} ÷ ${a} = ?`;
-      const ans = asAnswer(b);
-      const dist = generateDistractors(ans.value, ans.display);
-      return {
-        display,
-        answer: ans,
-        candidates: shuffle([ans, ...dist]),
-        difficulty: 1,
-      };
-    }
-  }
   const display = `${a} ${op} ${b} = ?`;
   const ans = asAnswer(answer);
   const dist = generateDistractors(ans.value, ans.display);
@@ -232,9 +232,9 @@ function genFraction(): Equation {
 /** Generate equation based on difficulty level (1-6) */
 export function generateEquation(difficulty: number): Equation {
   const clamped = Math.min(6, Math.max(1, difficulty));
-  const roll = Math.random();
 
-  // Mix in some easier ones at lower difficulties
+  // Super easy start - just addition with tiny numbers
+  if (clamped === 1) return genSuperEasy();
   if (clamped <= 2) return genEasy();
   if (clamped <= 3) return pick([genEasy, genAlgebra])();
   if (clamped <= 4) return pick([genAlgebra, genMultAlgebra])();
