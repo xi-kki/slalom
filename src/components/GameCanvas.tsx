@@ -167,7 +167,7 @@ function drawRoad(ctx: CanvasRenderingContext2D, engine: SlalomEngine) {
 function drawGate(
   ctx: CanvasRenderingContext2D,
   engine: SlalomEngine,
-  gate: { laneIndex: number; z: number; answer: { display: string }; smashed: boolean; alive: boolean }
+  gate: { laneIndex: number; z: number; answer: { display: string; value: number }; smashed: boolean; alive: boolean }
 ) {
   const proj = engine.project(gate.z);
   const cx = engine.laneCenterX(gate.laneIndex, gate.z);
